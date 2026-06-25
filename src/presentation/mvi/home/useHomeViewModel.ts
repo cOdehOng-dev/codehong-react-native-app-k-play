@@ -113,16 +113,15 @@ export const useHomeViewModel = () => {
     };
   }, [state.myAreaSignGuCode]);
 
-  const {
-    result: myAreaList,
-    loading: isMyAreaListLoading,
-    refetch: refetchMyAreaList,
-  } = useMyAreaList({ props: myAreaListProps });
+  const myAreaListQuery = useMyAreaList({ props: myAreaListProps });
 
   // Query의 로딩 상태를 Reducer State에 동기화
   useEffect(() => {
-    dispatch({ type: 'SET_MY_AREA_LOADING', loading: isMyAreaListLoading });
-  }, [isMyAreaListLoading]);
+    dispatch({
+      type: 'SET_MY_AREA_LOADING',
+      loading: myAreaListQuery.isFetching,
+    });
+  }, [myAreaListQuery.isFetching]);
 
   /**
    * 새로고침 Action 처리 (비동기이므로 Reducer 대신 ViewModel이 직접 처리)
@@ -139,7 +138,7 @@ export const useHomeViewModel = () => {
     try {
       const regionCode = await fetchRegionCodeFromLocation();
       if (regionCode === state.myAreaSignGuCode) {
-        refetchMyAreaList();
+        myAreaListQuery.refetch();
       } else {
         dispatch({ type: 'SET_MY_AREA_SIGN_GU_CODE', code: regionCode });
       }
@@ -147,7 +146,11 @@ export const useHomeViewModel = () => {
       Alert.alert('오류', '현재 위치를 가져올 수 없습니다.');
       dispatch({ type: 'SET_MY_AREA_LOADING', loading: false });
     }
-  }, [state.myAreaSignGuCode, fetchRegionCodeFromLocation, refetchMyAreaList]);
+  }, [
+    state.myAreaSignGuCode,
+    fetchRegionCodeFromLocation,
+    myAreaListQuery.refetch(),
+  ]);
 
   // 월간 인기 순위: 날짜 고정이므로 deps 없음
   const monthRankListProps = useMemo(
@@ -158,8 +161,7 @@ export const useHomeViewModel = () => {
     }),
     [],
   );
-  const { result: monthRankList, loading: isMonthRankListLoading } =
-    useMonthRankList({ props: monthRankListProps });
+  const monthRankListQuery = useMonthRankList({ props: monthRankListProps });
 
   // 지역별 공연 리스트: state.selectedLocalRegionCode(Action로 변경)가 바뀔 때마다 재조회
   const localListProps = useMemo(
@@ -173,7 +175,7 @@ export const useHomeViewModel = () => {
     }),
     [state.selectedLocalTab],
   );
-  const { result: localList, loading: isLocalListLoading } = useLocalList({
+  const localListQuery = useLocalList({
     props: localListProps,
   });
 
@@ -189,7 +191,7 @@ export const useHomeViewModel = () => {
     }),
     [state.selectedFestivalTab],
   );
-  const { result: festivalList, loading: isFestivalLoading } = useFestivalList({
+  const festivalListQuery = useFestivalList({
     props: festivalListProps,
   });
 
@@ -203,8 +205,7 @@ export const useHomeViewModel = () => {
     }),
     [state.selectedGenreRankTab],
   );
-  const { result: genreRankList, loading: isGenreRankListLoading } =
-    useGenreRankList({ props: genreRankListProps });
+  const genreRankListQuery = useGenreRankList({ props: genreRankListProps });
 
   // View에 필요한 State와 데이터를 반환
   // View는 이 값들을 읽기만 하고, 변경은 반드시 onAction를 통해서만 한다.
@@ -212,14 +213,10 @@ export const useHomeViewModel = () => {
     state,
     onAction,
     handleRefresh,
-    myAreaList,
-    monthRankList,
-    localList,
-    festivalList,
-    genreRankList,
-    isMonthRankListLoading,
-    isLocalListLoading,
-    isFestivalLoading,
-    isGenreRankListLoading,
+    myAreaListQuery,
+    monthRankListQuery,
+    localListQuery,
+    festivalListQuery,
+    genreRankListQuery,
   };
 };

@@ -9,7 +9,7 @@ type Props = {
 export const usePerformanceDetail = ({ props }: Props) => {
   const { performanceUseCase } = useDI();
 
-  const { data, isLoading, error } = useQuery({
+  const resultQuery = useQuery({
     queryKey: ['performanceDetail', props.id],
     queryFn: () =>
       performanceUseCase.getDetail(props, msg =>
@@ -18,9 +18,5 @@ export const usePerformanceDetail = ({ props }: Props) => {
     staleTime: 0,
   });
 
-  return {
-    result: data ?? null,
-    loading: isLoading,
-    error: error ? (error as Error).message : null,
-  };
+  return resultQuery;
 };

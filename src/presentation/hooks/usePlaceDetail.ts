@@ -9,7 +9,7 @@ type Props = {
 export const usePlaceDetail = ({ props }: Props) => {
   const { placeUseCase } = useDI();
 
-  const { data, isLoading, error } = useQuery({
+  const resultQuery = useQuery({
     queryKey: ['placeDetail', props.keyword],
     queryFn: () =>
       placeUseCase.searchPlace(props, msg =>
@@ -18,9 +18,5 @@ export const usePlaceDetail = ({ props }: Props) => {
     staleTime: 0,
   });
 
-  return {
-    result: data ?? null,
-    loading: isLoading,
-    error: error ? (error as Error).message : null,
-  };
+  return resultQuery;
 };

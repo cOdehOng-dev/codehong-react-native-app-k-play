@@ -19,7 +19,7 @@ function MyZoneScreen() {
     state,
     onAction,
     myRegion,
-    myAreaList,
+    myAreaListQuery,
     placeDetails,
     isLoadingPlaceDetails,
   } = useMyZoneViewModel();
@@ -51,7 +51,7 @@ function MyZoneScreen() {
       if (placeDetail?.latitude && placeDetail?.longitude) {
         const performanceList: PerformanceGroup['performanceList'] = [];
 
-        myAreaList?.forEach(myArea => {
+        myAreaListQuery.data?.forEach(myArea => {
           if (myArea?.placeName === placeDetail?.placeName) {
             performanceList?.push(myArea);
           }
@@ -67,7 +67,7 @@ function MyZoneScreen() {
     });
 
     return result;
-  }, [placeDetails, myAreaList]);
+  }, [placeDetails, myAreaListQuery.data]);
 
   const initialCamera = useMemo(() => {
     const myLat = myRegion?.latitude;

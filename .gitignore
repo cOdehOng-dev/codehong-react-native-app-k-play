@@ -52,6 +52,10 @@ yarn-error.log
 **/fastlane/Preview.html
 **/fastlane/screenshots
 **/fastlane/test_output
+fastlane/.env
+
+# Superpowers 분석 리포트 (자동 생성)
+reports/
 
 # Bundle artifact
 *.jsbundle

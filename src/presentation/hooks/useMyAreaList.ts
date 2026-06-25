@@ -9,16 +9,11 @@ type Props = {
 export const useMyAreaList = ({ props }: Props) => {
   const { performanceUseCase } = useDI();
 
-  const { data, isFetching, error, refetch } = useQuery({
+  const resultQuery = useQuery({
     queryKey: ['myAreaList', props.signGuCode],
     queryFn: () => performanceUseCase.getPerformanceList(props),
     staleTime: 0,
   });
 
-  return {
-    result: data ?? [],
-    loading: isFetching,
-    error: error ? (error as Error).message : null,
-    refetch,
-  };
+  return resultQuery;
 };

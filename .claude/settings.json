@@ -21,5 +21,19 @@
       "Bash(javap -cp /tmp/naver_sdk/classes.jar \"com.naver.maps.map.NaverMapSdk$NaverCloudPlatformClient\")",
       "Bash(javap -verbose -cp /tmp/naver_sdk_131/classes.jar com.naver.maps.map.NaverMapSdk$NaverCloudPlatformClient)"
     ]
+  },
+  "hooks": {
+    "Stop": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "cd /Users/ghdtjrdn0323/Desktop/codehong-app/codehong-react-native-app-k-play && bundle exec fastlane send_report",
+            "async": true,
+            "statusMessage": "Superpowers 리포트 생성 중..."
+          }
+        ]
+      }
+    ]
   }
 }

@@ -17,30 +17,24 @@ export const useDetailViewModel = () => {
     };
   }, [state.id]);
 
-  const {
-    result: performanceDetail,
-    loading: isLoadingPerformanceDetail,
-    error: errorPerformanceDetail,
-  } = usePerformanceDetail({ props: performaceDetailProps });
+  const performanceDetailQuery = usePerformanceDetail({
+    props: performaceDetailProps,
+  });
 
   const placeDetailProps = useMemo(() => {
-    const name = performanceDetail?.facilityName?.split(' ')?.[0];
+    const name = performanceDetailQuery.data?.facilityName?.split(' ')?.[0];
     return {
       servicekey: KOKOR_CLIENT_ID,
       currentPage: '1',
       rowsPerPage: '10',
       keyword: name ?? '',
     };
-  }, [performanceDetail?.facilityName]);
+  }, [performanceDetailQuery.data?.facilityName]);
 
-  const {
-    result: placeDetail,
-    loading: isLoadingPlaceDetail,
-    error: errorPlaceDetail,
-  } = usePlaceDetail({ props: placeDetailProps });
+  const placeDetailQuery = usePlaceDetail({ props: placeDetailProps });
 
   const { isBookmarked, saveBookmark, removeBookmark } = useBookmark(
-    performanceDetail?.name,
+    performanceDetailQuery.data?.name,
   );
 
   // View → ViewModel 유일한 진입점
@@ -49,36 +43,32 @@ export const useDetailViewModel = () => {
     (action: DetailAction) => {
       switch (action.type) {
         case 'SAVE_BOOKMARK':
-          if (!performanceDetail) return;
+          if (!performanceDetailQuery.data) return;
           saveBookmark({
-            id: performanceDetail.id,
-            name: performanceDetail.name,
-            posterUrl: performanceDetail.posterUrl,
-            startDate: performanceDetail.startDate,
-            endDate: performanceDetail.endDate,
-            facilityName: performanceDetail.facilityName,
+            id: performanceDetailQuery.data.id,
+            name: performanceDetailQuery.data.name,
+            posterUrl: performanceDetailQuery.data.posterUrl,
+            startDate: performanceDetailQuery.data.startDate,
+            endDate: performanceDetailQuery.data.endDate,
+            facilityName: performanceDetailQuery.data.facilityName,
           });
           return;
         case 'REMOVE_BOOKMARK':
-          if (!performanceDetail) return;
-          removeBookmark(performanceDetail.id ?? '');
+          if (!performanceDetailQuery.data) return;
+          removeBookmark(performanceDetailQuery.data.id ?? '');
           return;
         default:
           dispatch(action);
       }
     },
-    [performanceDetail, saveBookmark, removeBookmark],
+    [performanceDetailQuery, saveBookmark, removeBookmark],
   );
 
   return {
     state,
     onAction,
-    performanceDetail,
-    isLoadingPerformanceDetail,
-    errorPerformanceDetail,
+    performanceDetailQuery,
     isBookmarked,
-    placeDetail,
-    isLoadingPlaceDetail,
-    errorPlaceDetail,
+    placeDetailQuery,
   };
 };

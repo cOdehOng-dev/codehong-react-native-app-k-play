@@ -124,6 +124,7 @@ android {
             proguardFiles getDefaultProguardFile("proguard-android.txt"), "proguard-rules.pro"
         }
     }
+
 }
 
 dependencies {
@@ -135,4 +136,5 @@ dependencies {
     } else {
         implementation jscFlavor
     }
+
 }

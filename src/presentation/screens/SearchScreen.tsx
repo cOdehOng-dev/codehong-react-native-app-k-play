@@ -11,8 +11,7 @@ const SearchScreen = () => {
   const {
     state,
     onAction,
-    searchResultList,
-    isSearchResultListLoading,
+    searchResultListQuery,
     isEmptyInputKeyword,
     hasRecentKeyword,
     remove,
@@ -48,12 +47,13 @@ const SearchScreen = () => {
         ) : (
           <View />
         )
-      ) : isSearchResultListLoading ? (
+      ) : searchResultListQuery.isFetching ? (
         <IndicatorProgress />
-      ) : searchResultList.length > 0 ? (
+      ) : searchResultListQuery.data &&
+        searchResultListQuery.data.length > 0 ? (
         // 입력값 있음 + 결과 있음 → 검색 결과
         <FlatList
-          data={searchResultList}
+          data={searchResultListQuery.data ?? []}
           renderItem={({ item }) => <SearchItem item={item} />}
           keyExtractor={(item, index) => item.id ?? String(index)}
         />

@@ -28,12 +28,14 @@ export const useSearchViewModel = () => {
     };
   }, [state.keyword]);
 
-  const { result: searchResultList, loading: isSearchResultListLoading } =
-    useSearch({ props: searchProps });
+  const searchResultListQuery = useSearch({ props: searchProps });
 
   useEffect(() => {
-    dispatch({ type: 'SET_LOADING', payload: isSearchResultListLoading });
-  }, [isSearchResultListLoading]);
+    dispatch({
+      type: 'SET_LOADING',
+      payload: searchResultListQuery.isFetching,
+    });
+  }, [searchResultListQuery.isFetching]);
 
   const {
     recentKeywordList,
@@ -70,8 +72,7 @@ export const useSearchViewModel = () => {
   return {
     state,
     onAction,
-    searchResultList,
-    isSearchResultListLoading,
+    searchResultListQuery,
     isEmptyInputKeyword,
     hasRecentKeyword,
     save,

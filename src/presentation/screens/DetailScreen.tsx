@@ -34,13 +34,9 @@ function DetailScreen({ navigation, route }: Props) {
   const {
     state,
     onAction,
-    performanceDetail,
-    isLoadingPerformanceDetail,
-    errorPerformanceDetail,
+    performanceDetailQuery,
     isBookmarked,
-    placeDetail,
-    isLoadingPlaceDetail,
-    errorPlaceDetail,
+    placeDetailQuery,
   } = useDetailViewModel();
 
   useEffect(() => {
@@ -48,19 +44,20 @@ function DetailScreen({ navigation, route }: Props) {
   }, [route.params.performanceId, onAction]);
 
   useEffect(() => {
-    if (errorPerformanceDetail) {
+    if (performanceDetailQuery.error) {
       Alert.alert(
         '오류',
-        errorPerformanceDetail ?? '알 수 없는 오류가 발생했습니다.',
+        performanceDetailQuery.error.message ??
+          '알 수 없는 오류가 발생했습니다.',
       );
     }
-  }, [errorPerformanceDetail]);
+  }, [performanceDetailQuery.error]);
 
   return (
     <RootContainer
       topBar={
         <IconHeader
-          title={performanceDetail?.name ?? ''}
+          title={performanceDetailQuery.data?.name ?? ''}
           onClick={() => navigation.goBack()}
         />
       }
@@ -68,7 +65,7 @@ function DetailScreen({ navigation, route }: Props) {
         <FloatingButton
           viewStyle={styles.floatingBottom}
           onClick={() => {
-            const list = performanceDetail?.ticketSiteList;
+            const list = performanceDetailQuery.data?.ticketSiteList;
             if (!list || list.length === 0) return;
             if (list.length > 1) {
               setPickerVisible(true);
@@ -91,19 +88,22 @@ function DetailScreen({ navigation, route }: Props) {
         visible={pickerVisible}
         title="예매처 선택"
         optionList={
-          performanceDetail?.ticketSiteList?.map(site => site.name ?? '') ?? []
+          performanceDetailQuery.data?.ticketSiteList?.map(
+            site => site.name ?? '',
+          ) ?? []
         }
         selectedOptionIndex={0}
         selectorColorHex="#FFF0E5"
         onDismiss={() => setPickerVisible(false)}
         onConfirm={selectOption => {
           Utils.openInAppBrowser(
-            performanceDetail?.ticketSiteList?.[selectOption[0]]?.url ?? '',
+            performanceDetailQuery.data?.ticketSiteList?.[selectOption[0]]
+              ?.url ?? '',
           );
           setPickerVisible(false);
         }}
       />
-      {isLoadingPerformanceDetail || isLoadingPlaceDetail ? (
+      {performanceDetailQuery.isFetching || placeDetailQuery.isFetching ? (
         <IndicatorProgress />
       ) : (
         <View style={styles.body}>
@@ -114,26 +114,30 @@ function DetailScreen({ navigation, route }: Props) {
               { paddingBottom: 80 + safeBottom },
             ]}
           >
-            <PosterContent imageInfo={performanceDetail?.posterUrl ?? null} />
-            {performanceDetail?.name && (
+            <PosterContent
+              imageInfo={performanceDetailQuery.data?.posterUrl ?? null}
+            />
+            {performanceDetailQuery.data?.name && (
               <Text style={styles.title} numberOfLines={2}>
-                {performanceDetail.name}
+                {performanceDetailQuery.data.name}
               </Text>
             )}
-            <InfoContent detail={performanceDetail} />
+            <InfoContent detail={performanceDetailQuery.data ?? null} />
             <PerformanceDetailCastContent
-              castInfo={performanceDetail?.cast ?? null}
-              crewInfo={performanceDetail?.crew ?? null}
+              castInfo={performanceDetailQuery.data?.cast ?? null}
+              crewInfo={performanceDetailQuery.data?.crew ?? null}
             />
             <PerformanceDetailTimeTableContent
-              timeTable={performanceDetail?.dateGuidance ?? null}
+              timeTable={performanceDetailQuery.data?.dateGuidance ?? null}
             />
             <PerformanceDetailPriceContent
-              priceInfo={performanceDetail?.priceInfo ?? null}
+              priceInfo={performanceDetailQuery.data?.priceInfo ?? null}
             />
-            <PerformanceDetailPlaceContent placeDetail={placeDetail} />
+            <PerformanceDetailPlaceContent
+              placeDetail={placeDetailQuery.data ?? null}
+            />
             <PerformanceDetailNoticeContent
-              imageUrlList={performanceDetail?.imageUrlList ?? null}
+              imageUrlList={performanceDetailQuery.data?.imageUrlList ?? null}
             />
           </ScrollView>
         </View>

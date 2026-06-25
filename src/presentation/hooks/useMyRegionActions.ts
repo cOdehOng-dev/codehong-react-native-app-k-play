@@ -1,4 +1,3 @@
-import { bindActionCreators } from '@reduxjs/toolkit';
 import { useMemo } from 'react';
 import { clear, MyRegion, save } from '../../slice/myRegionSlice';
 import { useAppDispatch } from './hooks';

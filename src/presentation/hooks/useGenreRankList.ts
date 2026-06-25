@@ -11,15 +11,11 @@ export function useGenreRankList({ props }: Props) {
   const { boxofficeUseCase: boxOfficeUseCase } = useDI();
   const code = toGenreCode(props.genreCode);
 
-  const { data, isFetching, error } = useQuery({
+  const resultQuery = useQuery({
     queryKey: ['genreRankList', code],
     queryFn: () => boxOfficeUseCase.getRankList(props),
     staleTime: 1000 * 60 * 5,
   });
 
-  return {
-    result: data ?? [],
-    loading: isFetching,
-    error: error ? (error as Error).message : null,
-  };
+  return resultQuery;
 }

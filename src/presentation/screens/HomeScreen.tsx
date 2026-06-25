@@ -19,15 +19,11 @@ function HomeScreen() {
     state,
     onAction,
     handleRefresh,
-    myAreaList,
-    monthRankList,
-    localList,
-    festivalList,
-    genreRankList,
-    isMonthRankListLoading,
-    isLocalListLoading,
-    isFestivalLoading,
-    isGenreRankListLoading,
+    myAreaListQuery,
+    monthRankListQuery,
+    localListQuery,
+    festivalListQuery,
+    genreRankListQuery,
   } = useHomeViewModel();
 
   return (
@@ -35,8 +31,8 @@ function HomeScreen() {
       <ScrollView>
         <HomeSearchBar />
         <TopBannerContent
-          isLoading={isMonthRankListLoading}
-          bannerList={monthRankList.slice(0, 6)}
+          isLoading={monthRankListQuery.isFetching}
+          bannerList={monthRankListQuery.data?.slice(0, 6) ?? []}
         />
         <GenreListContent
           genreList={genreCodeList}
@@ -46,15 +42,15 @@ function HomeScreen() {
         />
         <MyAreaContent
           currentMonth={DateUtil.getCurrentMonth(false)}
-          myAreaList={myAreaList}
-          isLoading={state.isMyAreaLoading}
+          myAreaList={myAreaListQuery.data ?? []}
+          isLoading={myAreaListQuery.isFetching}
           onClickRefresh={handleRefresh}
         />
         <MonthRankContent
           currentMonth={DateUtil.getCurrentMonth(false)}
-          isLoading={isMonthRankListLoading}
+          isLoading={monthRankListQuery.isFetching}
           tabList={rankTabList}
-          rankList={monthRankList}
+          rankList={monthRankListQuery.data ?? []}
           selectedTab={state.selectedMonthRankTab}
           onSelectTab={(tab: RankTabItem) =>
             onAction({ type: 'SELECT_MONTH_RANK_TAB', tab })
@@ -63,9 +59,9 @@ function HomeScreen() {
         <TabPerformanceContent
           title="지역별 공연이에요"
           tabList={regionCodeList}
-          performanceList={localList}
+          performanceList={localListQuery.data ?? []}
           selectedTab={state.selectedLocalTab}
-          isLoading={isLocalListLoading}
+          isLoading={localListQuery.isFetching}
           onSelectTab={(tab: RegionCode) =>
             onAction({ type: 'SELECT_LOCAL_REGION', region: tab })
           }
@@ -75,8 +71,8 @@ function HomeScreen() {
           title="장르별 순위에요"
           tabList={genreCodeList}
           selectedTab={state.selectedGenreRankTab}
-          genreRankList={genreRankList}
-          isLoading={isGenreRankListLoading}
+          genreRankList={genreRankListQuery.data ?? []}
+          isLoading={genreRankListQuery.isFetching}
           onSelectTab={(tab: GenreCodeItem) =>
             onAction({ type: 'SELECT_GENRE_RANK_TAB', genre: tab })
           }
@@ -85,9 +81,9 @@ function HomeScreen() {
         <TabPerformanceContent
           title="축제 공연은 어때요?"
           tabList={regionCodeList}
-          performanceList={festivalList}
+          performanceList={festivalListQuery.data ?? []}
           selectedTab={state.selectedFestivalTab}
-          isLoading={isFestivalLoading}
+          isLoading={festivalListQuery.isFetching}
           onSelectTab={(tab: RegionCode) =>
             onAction({ type: 'SELECT_FESTIVAL_REGION', region: tab })
           }

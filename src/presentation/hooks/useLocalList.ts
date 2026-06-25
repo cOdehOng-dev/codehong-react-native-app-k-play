@@ -10,14 +10,15 @@ type Props = {
   staleTime?: number;
 };
 
-// data가 undefined일 때 매 렌더마다 새 []를 만들지 않도록 고정 참조 사용
-const EMPTY: PerformanceInfoItem[] = [];
-
-export const useLocalList = ({ props, enabled = true, staleTime = 1000 * 60 * 5 }: Props) => {
+export const useLocalList = ({
+  props,
+  enabled = true,
+  staleTime = 1000 * 60 * 5,
+}: Props) => {
   const { performanceUseCase } = useDI();
   const code = toRegionCode(props.signGuCode);
 
-  const { data, isFetching, error } = useQuery({
+  const resultQuery = useQuery({
     queryKey: [
       'localList',
       code,
@@ -31,9 +32,5 @@ export const useLocalList = ({ props, enabled = true, staleTime = 1000 * 60 * 5 
     staleTime,
   });
 
-  return {
-    result: data ?? EMPTY,
-    loading: isFetching,
-    error: error ? (error as Error).message : null,
-  };
+  return resultQuery;
 };

@@ -28,11 +28,11 @@ export const useMyZoneViewModel = () => {
     };
   }, [myRegion?.regionCode?.code]);
 
-  const { result: myAreaList } = useMyAreaList({ props: myZoneProps });
+  const myAreaListQuery = useMyAreaList({ props: myZoneProps });
 
   const placeNameList = useMemo(
-    () => (myAreaList ?? []).map(p => p?.placeName ?? ''),
-    [myAreaList],
+    () => (myAreaListQuery.data ?? []).map(p => p?.placeName ?? ''),
+    [myAreaListQuery.data],
   );
 
   const { result: placeDetails, loading: isLoadingPlaceDetails } =
@@ -42,7 +42,7 @@ export const useMyZoneViewModel = () => {
     state,
     onAction,
     myRegion,
-    myAreaList,
+    myAreaListQuery,
     placeDetails,
     isLoadingPlaceDetails,
   };

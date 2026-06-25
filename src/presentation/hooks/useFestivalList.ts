@@ -14,7 +14,7 @@ export function useFestivalList({ props }: Props) {
   // queryKey에 사용해 지역별 캐싱
   const regionCode = toRegionCode(props.signGuCode);
 
-  const { data, isFetching, error } = useQuery({
+  const resultQuery = useQuery({
     queryKey: ['festivalList', regionCode], // 지역 코드 기반 캐시 키
     queryFn: () =>
       performanceUseCase.getFestivalList(props, msg =>
@@ -23,9 +23,5 @@ export function useFestivalList({ props }: Props) {
     staleTime: 1000 * 60 * 5, // 5분간 캐시 유지
   });
 
-  return {
-    result: data ?? [],
-    loading: isFetching,
-    error: error ? (error as Error).message : null,
-  };
+  return resultQuery;
 }

@@ -9,15 +9,11 @@ type Props = {
 export const useMonthRankList = ({ props }: Props) => {
   const { boxofficeUseCase } = useDI();
 
-  const { data, isFetching, error } = useQuery({
+  const resultQuery = useQuery({
     queryKey: ['monthRankList', [props.startDate, props.endDate]],
     queryFn: () => boxofficeUseCase.getRankList(props),
     staleTime: 1000 * 60 * 5,
   });
 
-  return {
-    result: data ?? [],
-    loading: isFetching,
-    error: error ? (error as Error).message : null,
-  };
+  return resultQuery;
 };
